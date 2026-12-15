@@ -9,6 +9,10 @@ in the first place.
 
 This asserts the third option: handshake fast, tool call correct, and the call
 arrives while the load is still in flight.
+
+Set ``LAYA_VENV_PYTHON`` to the interpreter that can import ``laya`` (default:
+the interpreter running this script). The measurement needs a model and is run
+by hand, so there is no platform-specific path baked in.
 """
 
 from __future__ import annotations
@@ -19,7 +23,7 @@ import subprocess
 import sys
 import time
 
-PY = r"D:\Projects\laya-family\.venv-laya\Scripts\python.exe"
+PY = os.environ.get("LAYA_VENV_PYTHON", sys.executable)
 CALL_TIMEOUT = 300.0
 
 

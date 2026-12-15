@@ -53,6 +53,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -455,6 +456,49 @@ def _write_project_json(path: Path, entry: Entry) -> None:
 #: frontmatter ``name`` in ``SKILL.md``, which is what every harness keys on.
 DEFAULT_SKILL_NAME = "laya"
 
+#: A skill name becomes a directory component under every harness's skill root.
+#: Keep it portable and incapable of escaping that root: one component, no
+#: separators, no leading dot.
+_SKILL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def validate_skill_name(name: str) -> str:
+    """Return ``name`` if it is a safe single path component, else raise ValueError.
+
+    ``--skill-name`` is joined into a path under each harness's skills directory,
+    so a separator or ``..`` in it was a traversal out of that directory, and a
+    name the harness cannot read was written silently. Reject both here, beside
+    the path builders, rather than trusting every caller to sanitize it.
+    """
+    if not isinstance(name, str) or not _SKILL_NAME.fullmatch(name):
+        raise ValueError(
+            f"invalid skill name {name!r}: use a single path component of letters, "
+            "digits, '.', '_' and '-' that does not start with '.'"
+        )
+    return name
+
+
+def _frontmatter_name(content: str) -> Optional[str]:
+    """The ``name`` declared in SKILL.md's leading YAML frontmatter, if any.
+
+    Read without a YAML dependency: this module is imported by the pure suites,
+    which do not have PyYAML, and the frontmatter contract needs one scalar line.
+    A quoted value is unquoted; anything else is returned trimmed.
+    """
+    lines = content.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return None
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        key, separator, value = line.partition(":")
+        if separator and key.strip() == "name":
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            return value or None
+    return None
+
 
 def load_skill_source(skill_source: Optional[str] = None) -> str:
     """Read the ``SKILL.md`` text to install.
@@ -827,12 +871,35 @@ def install(
             print(f"laya-mcp: {exc}", file=sys.stderr)
             return 2
 
+    if do_skill:
+        try:
+            validate_skill_name(skill_name)
+        except ValueError as exc:
+            print(f"laya-mcp: {exc}", file=sys.stderr)
+            return 2
+
     skill_content: Optional[str] = None
     if do_skill:
         try:
             skill_content = load_skill_source(skill_source)
         except ValueError as exc:
             print(f"laya-mcp: {exc}", file=sys.stderr)
+            return 2
+        declared = _frontmatter_name(skill_content)
+        if declared is None:
+            print(
+                "laya-mcp: SKILL.md has no frontmatter `name`; refusing to install a skill "
+                "that no harness can key on",
+                file=sys.stderr,
+            )
+            return 2
+        if declared != skill_name:
+            print(
+                f"laya-mcp: SKILL.md frontmatter name is `{declared}` but --skill-name is "
+                f"`{skill_name}`; use the declared name or a --skill-source whose frontmatter "
+                "matches",
+                file=sys.stderr,
+            )
             return 2
 
     targets = detect_harnesses()

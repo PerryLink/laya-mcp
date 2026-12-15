@@ -1,5 +1,11 @@
 # Configuration-only bundle: no Host or Client entry files.
 #
+# TEMPLATE: the two absolute paths below are placeholders. Replace them with
+# paths on your machine before installing this bundle — see README.md in this
+# directory. They cannot be defaults: they point at a Python virtualenv that can
+# import `laya_mcp` and at a local Laya model snapshot, and both differ per
+# machine.
+#
 # Mounts the laya-mcp stdio server through the harness's own MCP client, so the
 # harness owns the process lifecycle. That is the point of this row: the
 # alternative is a sidecar the user keeps running themselves, and a background
@@ -65,7 +71,7 @@
       config:
         serverName: laya
         transport: stdio
-        command: 'D:\Projects\laya-family\.venv-laya\Scripts\python.exe'
+        command: '<absolute path to the Python that can import laya_mcp>'
         args:
           - '-m'
           - 'laya_mcp'
@@ -75,5 +81,5 @@
           - '--filter'
           - 'noul,choice,score'
           - '--model-root'
-          - 'D:\Projects\laya-family\_models\laya'
+          - '<absolute path to the local Laya model snapshot>'
         failOnStartupError: false

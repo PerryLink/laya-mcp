@@ -12,7 +12,7 @@ laya-mcp serve            # carrega o modelo uma vez, mantém-no quente em 127.0
 laya-mcp install          # regista-o no harness de agente que tiveres
 ```
 
-> **Estado: 0.2.2, em desenvolvimento.** O núcleo está implementado e a sua lógica pura está coberta por 94 verificações, mas ainda não foi exercitado de ponta a ponta contra um harness real em CI. As interfaces podem mudar antes de 1.0.
+> **Estado: 0.2.3, em desenvolvimento.** O núcleo está implementado e a sua lógica pura está coberta por 94 verificações, mas ainda não foi exercitado de ponta a ponta contra um harness real em CI. As interfaces podem mudar antes de 1.0.
 
 ---
 
@@ -165,14 +165,14 @@ A calibração torna uma probabilidade *honesta*; não consegue tornar um modelo
 
 ```bash
 python tests/smoke_pure.py         # 94 verificações: validação, planeamento, calibração, erros
-python tests/install_harnesses.py  # 38: cada dialeto de harness, num diretório temporário
-python tests/mcp_protocol.py       # 37 com sidecar (32 sem ele): um handshake MCP real e chamadas de ferramenta reais
+python tests/install_harnesses.py  # 74: cada dialeto de harness, num diretório temporário
+python tests/mcp_protocol.py       # 39 com sidecar (34 sem ele): um handshake MCP real e chamadas de ferramenta reais
 python tests/stdio_latency.py      # handshake <5 s, tools/list instantâneo, tools/call responde
 python tests/language_probe.py     # o que cada checkpoint consegue realmente fazer, por idioma
 laya-mcp doctor                    # o que está instalado, e o que a GPU consegue mesmo fazer
 ```
 
-169 verificações nas três suites, e cada uma cobre uma camada que as outras não alcançam. O `stdio_latency.py` e o `language_probe.py` precisam de um modelo e são medições, não asserções, por isso correm-se à mão e os seus números são citados acima.
+207 verificações nas três suites (202 com a suite MCP sem sidecar), e cada uma cobre uma camada que as outras não alcançam. O `stdio_latency.py` e o `language_probe.py` precisam de um modelo e são medições, não asserções, por isso correm-se à mão e os seus números são citados acima. O `stdio_latency.py` usa o interpretador que o executa, a menos que `LAYA_VENV_PYTHON` esteja definido, e o `selfhosted_mcp.py` exige `LAYA_MODEL_ROOT` a apontar para uma cópia local do modelo.
 
 O `smoke_pure.py` não precisa de torch, modelo, rede ou configuração de harness. O `install_harnesses.py` redireciona cada harness para um diretório temporário, porque o `~/.claude.json` é um ficheiro partilhado grande que guarda histórico e estado por projeto, e um teste que o sobrescrevesse seria um bug pior do que qualquer um que pudesse apanhar.
 

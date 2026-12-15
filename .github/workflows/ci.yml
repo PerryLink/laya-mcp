@@ -35,12 +35,17 @@ jobs:
       # `import laya_mcp` is deliberately torch-free.
       - run: python -m pip install --upgrade pip
       - run: python -m pip install --no-deps -e .
-      - run: python -m pip install "mcp>=1.28,<2" pyyaml
+      - run: python -m pip install "mcp>=1.28,<2" pyyaml pytest
 
-      # 132 checks of pure logic: validation, planning, calibration, errors, and
-      # every harness config dialect.
+      # 168 checks of pure logic (94 + 74): validation, planning, calibration,
+      # errors, and every harness config dialect.
       - run: python tests/smoke_pure.py
       - run: python tests/install_harnesses.py
+
+      # The small pytest unit guards: skill-name traversal is rejected, the
+      # bundled SKILL.md frontmatter matches the name it is installed under, and
+      # the DSH bundle template carries no developer-specific absolute paths.
+      - run: python -m pytest -q
 
       # The protocol layer, in OFFLINE mode against a port where nothing listens.
       # That mode asserts the handshake, the tool list, and the structured refusal

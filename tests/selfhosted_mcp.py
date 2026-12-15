@@ -10,6 +10,10 @@ the Hub it raises instead of quietly downloading, which is the difference betwee
 testing offline operation and hoping for it. A previous run without `--model-root`
 pulled 1.1 GB into the HF cache while the same checkpoint already sat on disk.
 
+Set ``LAYA_MODEL_ROOT`` to the local Laya model snapshot directory. There is no
+default: the path is machine-specific, and a baked-in default silently tested
+whatever happened to exist on the author's disk.
+
 Run:  python tests/selfhosted_mcp.py
 """
 
@@ -22,7 +26,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
-MODEL_ROOT = os.environ.get("LAYA_MODEL_ROOT", r"D:\Projects\laya-family\_models\laya")
+MODEL_ROOT = os.environ.get("LAYA_MODEL_ROOT", "")
 FAILURES: list[str] = []
 CHECKS = 0
 
@@ -45,6 +49,9 @@ async def main() -> int:
         print("the MCP SDK is not installed; run: pip install 'laya-mcp[mcp]'")
         return 2
 
+    if not MODEL_ROOT:
+        print("set LAYA_MODEL_ROOT to the local Laya model snapshot directory")
+        return 2
     if not os.path.isdir(MODEL_ROOT):
         print(f"model root not found: {MODEL_ROOT}")
         return 2
