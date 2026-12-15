@@ -472,8 +472,8 @@ def validate_skill_name(name: str) -> str:
     """
     if not isinstance(name, str) or not _SKILL_NAME.fullmatch(name):
         raise ValueError(
-            f"invalid skill name {name!r}: use a single path component of letters, "
-            "digits, '.', '_' and '-' that does not start with '.'"
+            f"invalid skill name {name!r}: use a single path component starting with a "
+            "letter or digit and containing only letters, digits, '.', '_' and '-'"
         )
     return name
 
