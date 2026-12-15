@@ -65,7 +65,7 @@ COPY . /app
 # such file for the same reason: `[tool.setuptools.package-data]` ships it inside
 # the package, so the ignore file re-includes it too. All three were checked
 # against exactly the file set `.dockerignore` produces: the build emits
-# `laya_mcp-0.2.3-py3-none-any.whl` with `laya_mcp/SKILL.md` inside it, and
+# `laya_mcp-0.2.4-py3-none-any.whl` with `laya_mcp/SKILL.md` inside it, and
 # installs with `laya` and `torch` both absent from the environment.
 RUN python -m pip install --no-cache-dir --no-build-isolation --no-deps .
 
