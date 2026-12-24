@@ -1,0 +1,22 @@
+{
+  "name": "io.github.perrylink/laya-mcp",
+  "description": "MCP server & warm sidecar for Laya System-1 typed decisions (noul / choice / score) with exact token-budget preflight, collapse_risk warnings, and honest confidence.",
+  "version": "0.3.0",
+  "license": "Apache-2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "laya-mcp",
+      "version": "0.3.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "python",
+      "packageArguments": [
+        "-m",
+        "laya_mcp",
+        "mcp"
+      ]
+    }
+  ]
+}
