@@ -33,7 +33,7 @@ classifiers = [
 # It is a hard dependency because the server is useless without a model, but the
 # stdio path imports it lazily so `doctor` and `--help` stay instant.
 dependencies = [
-  "laya>=0.3.4,<0.4",
+  "laya>=0.3.4,<0.7",
 ]
 
 [project.optional-dependencies]
@@ -43,7 +43,7 @@ server = ["fastapi>=0.110", "uvicorn>=0.27"]
 # Model Context Protocol. v1 is pinned deliberately: the Python SDK's v2 release
 # removed the `FastMCP` export, and a server that breaks on a transitive major
 # bump is worse than one that pins.
-mcp = ["mcp>=1.28,<2"]
+mcp = ["mcp>=1.28,<3"]
 dev = ["pytest>=8", "httpx>=0.27", "pyyaml>=6", "twine>=5", "build>=1"]
 
 [project.urls]
