@@ -88,6 +88,13 @@ Read `truncated`, `budget_summary` and `warnings` on every response, or pass
   probability honest; it cannot make the model right. Fit a temperature on your
   own labelled examples before you rely on the numbers, and do not deploy it for
   a task where the accuracy is not there.
+- **Absence detection is a blind spot.** Benchmark measurements (`llm-jev-laya-bench`)
+  show that typed System-1 encoders degrade sharply when a judgment requires noticing
+  that an expected clause, citation, or field is *missing* rather than present. Route
+  absence-detection checks to the session LLM.
+- **Check `collapse_risk` on `laya_plan`.** When `collapse_risk` is `"high"` (8 tokens
+  or fewer per option, e.g. wide label sets like Banking77), labels are truncated until
+  indistinguishable — shard the choice into a two-step tree or delegate to the session LLM.
 - **Language matters.** `english` and `typed-decisions` are English encoders.
   Ask in Chinese without `lang: "zh"` and you get the English checkpoint, with a
   warning on the response. Pass `lang` for anything that is not English.

@@ -299,6 +299,10 @@ class QuestionPlan:
     state_tokens_estimated: int
     state_room_estimated: int
     would_truncate_state: bool
+    collapse_risk: str = "none"
+    """Option-budget collapse risk: ``"none"``, ``"elevated"`` (compressed below
+    48 tokens/option), or ``"high"`` (<= 8 tokens/option, the Banking77 collapse
+    regime where labels become indistinguishable)."""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -330,6 +334,7 @@ class BudgetPlan:
     state_tokens_estimated: int = 0
 
     fits: bool = True
+    collapse_risk: str = "none"
     warnings: tuple[str, ...] = field(default_factory=tuple)
     recommendation: Optional[str] = None
 
@@ -511,6 +516,15 @@ def plan_questions(
         room_tokens = max(0, capability.max_len - head_tokens - 1)
         would_truncate = state_tokens > room_tokens
 
+        # Option-budget collapse risk (grounded in llm-jev-laya-bench Banking77 measurements):
+        # <= 8 tokens/option is the severe collapse zone; < 49 tokens/option is elevated.
+        if option_count > 1 and option_tokens_each <= 8:
+            q_collapse = "high"
+        elif option_count > 1 and options_compressed:
+            q_collapse = "elevated"
+        else:
+            q_collapse = "none"
+
         plans.append(
             QuestionPlan(
                 question_id=question_id,
@@ -522,6 +536,7 @@ def plan_questions(
                 state_tokens_estimated=state_tokens,
                 state_room_estimated=room_tokens,
                 would_truncate_state=would_truncate,
+                collapse_risk=q_collapse,
             )
         )
 
@@ -534,6 +549,25 @@ def plan_questions(
                 f"{capability.head_max_len} tokens, which is ~{worst.option_tokens_each} tokens "
                 "per label; choice accuracy falls off sharply in this range"
             )
+
+    if any(p.collapse_risk == "high" for p in plans):
+        batch_collapse = "high"
+    elif any(p.collapse_risk == "elevated" for p in plans):
+        batch_collapse = "elevated"
+    else:
+        batch_collapse = "none"
+
+    if batch_collapse == "high":
+        worst_high = min(
+            (p for p in plans if p.collapse_risk == "high"),
+            key=lambda p: p.option_tokens_each,
+        )
+        warnings.append(
+            f"high collapse risk on question {worst_high.question_id!r} "
+            f"({worst_high.option_count} options, ~{worst_high.option_tokens_each} tokens/option): "
+            "labels are truncated until nearly indistinguishable; shard into a two-step choice "
+            "or route to the session LLM"
+        )
 
     any_truncation = any(p.would_truncate_state for p in plans)
     if any_truncation and not exact:
@@ -555,6 +589,7 @@ def plan_questions(
         state_chars=chars,
         state_tokens_estimated=state_tokens,
         fits=not any_truncation,
+        collapse_risk=batch_collapse,
         warnings=tuple(warnings),
         recommendation=recommendation,
     )
